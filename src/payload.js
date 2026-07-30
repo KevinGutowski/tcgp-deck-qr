@@ -147,6 +147,9 @@ export function energyValue(value) {
     assertByte(value, "Energy type");
     return value;
   }
+  if (value && typeof value === "object" && ("value" in value || "name" in value)) {
+    return energyValue(value.value ?? value.name);
+  }
   const key = String(value).trim().toLowerCase();
   if (!ENERGY_VALUES.has(key)) {
     throw new Error(

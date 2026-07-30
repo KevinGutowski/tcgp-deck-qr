@@ -81,7 +81,7 @@ function concise(description) {
   return {
     pokemon: cards(description.pokemon),
     trainers: cards(description.trainers),
-    energy: description.energy,
+    energy: description.energy.map(({ name }) => name),
   };
 }
 
@@ -157,7 +157,7 @@ async function renderDeck(deck) {
   elements.qr.innerHTML = svg;
   const blob = new Blob([svg], { type: "image/svg+xml" });
   elements.download.href = URL.createObjectURL(blob);
-  elements.download.download = `${deck.name.toLowerCase().replace(/[^\w]+/g, "-")}.svg`;
+  elements.download.download = `${resolved.name.toLowerCase().replace(/[^\w]+/g, "-")}.svg`;
   elements.download.hidden = false;
 }
 
@@ -167,9 +167,18 @@ function showBuildError(error) {
   elements.qr.textContent = `Error: ${error.message}`;
 }
 
+function parseDeckJson(text) {
+  const parsed = JSON.parse(text);
+  // Accept the reader's full output, which nests the deck under a "deck" key.
+  if (parsed && typeof parsed === "object" && !parsed.pokemon && !parsed.trainers && parsed.deck) {
+    return parsed.deck;
+  }
+  return parsed;
+}
+
 elements.build.addEventListener("click", () => {
   try {
-    const deck = JSON.parse(elements.deckJson.value);
+    const deck = parseDeckJson(elements.deckJson.value);
     renderDeck(deck).catch(showBuildError);
   } catch (error) {
     showBuildError(error);
