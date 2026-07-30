@@ -140,9 +140,7 @@ export class CardDatabase {
 }
 
 async function fetchDatabase(url) {
-  const response = await fetch(url, {
-    headers: { "user-agent": "tcgp-deck-qr" },
-  });
+  const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Card database request failed: ${response.status} ${response.statusText}`);
   }

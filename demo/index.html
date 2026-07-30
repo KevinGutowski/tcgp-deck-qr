@@ -32,10 +32,6 @@
       }
 
       header {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: end;
-        gap: 24px;
         padding: 48px 0 28px;
       }
 
@@ -53,14 +49,16 @@
         letter-spacing: -.025em;
       }
 
-      .status {
-        padding: 7px 10px;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        color: var(--muted);
-        background: #fff;
-        font-size: 13px;
-        box-shadow: 0 1px 2px rgb(50 50 93 / 7%);
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
 
       main {
@@ -82,7 +80,7 @@
         display: flex;
         align-items: center;
         margin: 0 0 9px;
-        font-size: 18px;
+        font-size: 20px;
         letter-spacing: -.01em;
       }
 
@@ -101,6 +99,12 @@
       p {
         margin-top: 0;
         color: var(--muted);
+      }
+
+      h3 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        letter-spacing: -.01em;
       }
 
       textarea, input[type="file"] {
@@ -166,6 +170,10 @@
         background: #5851e3;
       }
 
+      .download[hidden] {
+        display: none;
+      }
+
       .result {
         overflow: auto;
         max-height: 360px;
@@ -179,10 +187,68 @@
         white-space: pre-wrap;
       }
 
-      .build-grid {
+      .read-grid, .create-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 320px;
         gap: 20px;
+      }
+
+      .sample-qr, .editor {
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fbfcfe;
+      }
+
+      .sample-qr {
+        display: grid;
+        align-content: start;
+        justify-items: center;
+        text-align: center;
+      }
+
+      .sample-qr img {
+        width: min(180px, 100%);
+        margin: 8px auto 2px;
+        border-radius: 6px;
+      }
+
+      .sample-qr p, .editor p {
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .sample-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .secondary-link {
+        margin-top: 10px;
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .secondary-link:hover {
+        text-decoration: underline;
+      }
+
+      .editors {
+        display: grid;
+        gap: 16px;
+      }
+
+      #deck-json {
+        min-height: 360px;
+      }
+
+      #limitless {
+        min-height: 280px;
       }
 
       .qr-output {
@@ -190,10 +256,12 @@
         align-content: start;
         justify-items: center;
         gap: 8px;
-        padding: 12px;
+        min-height: 380px;
+        padding: 18px;
         border: 1px solid var(--border);
         border-radius: 8px;
         background: #fbfcfe;
+        text-align: center;
       }
 
       .qr-output svg {
@@ -201,12 +269,12 @@
       }
 
       @media (max-width: 720px) {
-        header {
+        .read-grid, .create-grid {
           grid-template-columns: 1fr;
         }
 
-        .build-grid {
-          grid-template-columns: 1fr;
+        .qr-output {
+          min-height: 0;
         }
       }
     </style>
@@ -217,36 +285,54 @@
         <div class="eyebrow">Browser-only utility</div>
         <h1>TCGP Deck QR Lab</h1>
       </div>
-      <div class="status" id="status">Card database loads when needed.</div>
+      <div class="sr-only" id="status" aria-live="polite"></div>
     </header>
 
     <main>
       <section>
-        <h2><span>1</span> Read a screenshot</h2>
-        <p>Select a PNG captured from the game. Nothing is uploaded.</p>
-        <input id="screenshot" type="file" accept="image/png" />
-        <pre class="result" id="decode-result">Waiting for a screenshot…</pre>
-      </section>
-
-      <section>
-        <h2><span>2</span> Build from JSON</h2>
-        <div class="build-grid">
+        <h2><span>1</span> Read a QR code</h2>
+        <p>Choose a PNG from the game or try the included sample. Images stay in your browser.</p>
+        <div class="read-grid">
           <div>
-            <textarea id="deck-json" spellcheck="false"></textarea>
-            <button id="build">Create QR</button>
+            <input id="screenshot" type="file" accept="image/png" />
+            <pre class="result" id="decode-result">Waiting for a QR image…</pre>
           </div>
-          <div class="qr-output">
-            <div id="qr">Your QR appears here.</div>
-            <a class="download" id="download" hidden>Download SVG</a>
-          </div>
+          <aside class="sample-qr">
+            <h3>In-game sample</h3>
+            <p>Try a real Pocket screenshot with the dotted, center-obscured code.</p>
+            <img id="sample-qr" alt="Pokémon TCG Pocket screenshot containing a decorated deck QR code" />
+            <div class="sample-actions">
+              <button id="use-sample">Read sample</button>
+              <a class="secondary-link" id="download-sample" download="tcg-pocket-qr-screenshot.png">Download PNG</a>
+            </div>
+          </aside>
         </div>
       </section>
 
       <section>
-        <h2><span>3</span> Import a Limitless export</h2>
-        <p>On a Limitless deck page, use “Copy to Clipboard,” paste below, then convert it to editable JSON.</p>
-        <textarea id="limitless" placeholder="2 Magnemite B1a 24&#10;…&#10;&#10;Energy: Lightning"></textarea>
-        <button id="import-limitless">Convert to JSON</button>
+        <h2><span>2</span> Create a QR code</h2>
+        <p>Use either format below. Both working examples describe the same 20-card deck.</p>
+        <div class="create-grid">
+          <div class="editors">
+            <div class="editor">
+              <h3>JSON deck</h3>
+              <p>Edit the structured deck or create its QR as-is.</p>
+              <textarea id="deck-json" spellcheck="false"></textarea>
+              <button id="build">Create QR from JSON</button>
+            </div>
+            <div class="editor">
+              <h3>Limitless export</h3>
+              <p>Paste the text from Limitless’s “Copy to Clipboard” action.</p>
+              <textarea id="limitless" placeholder="2 Magnemite B1a 24&#10;…&#10;&#10;Energy: Lightning"></textarea>
+              <button id="import-limitless">Create QR from Limitless</button>
+            </div>
+          </div>
+          <aside class="qr-output">
+            <h3>Generated QR</h3>
+            <div id="qr">Your QR appears here.</div>
+            <a class="download" id="download" hidden>Download SVG</a>
+          </aside>
+        </div>
       </section>
     </main>
 

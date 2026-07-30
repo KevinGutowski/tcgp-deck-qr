@@ -8,11 +8,15 @@ import {
   resolveDeck,
   createQrSvg,
 } from "../dist/tcgp-deck-qr.js";
+import { SAMPLE_DECK, SAMPLE_LIMITLESS_EXPORT } from "./samples.js";
 
 const elements = {
   status: document.querySelector("#status"),
   screenshot: document.querySelector("#screenshot"),
   decodeResult: document.querySelector("#decode-result"),
+  sampleQr: document.querySelector("#sample-qr"),
+  useSample: document.querySelector("#use-sample"),
+  downloadSample: document.querySelector("#download-sample"),
   deckJson: document.querySelector("#deck-json"),
   build: document.querySelector("#build"),
   qr: document.querySelector("#qr"),
@@ -21,22 +25,49 @@ const elements = {
   importLimitless: document.querySelector("#import-limitless"),
 };
 
-let databasePromise;
-function database() {
-  if (!databasePromise) {
+const SAMPLE_QR_URL = new URL("./sample-pocket-screenshot.png", import.meta.url).href;
+
+let sampleDatabasePromise;
+function sampleDatabase() {
+  if (!sampleDatabasePromise) {
+    const source = new URL("./sample-cards.json", import.meta.url).href;
+    sampleDatabasePromise = loadCardDatabase({ source }).then((value) => {
+      elements.status.textContent =
+        "Examples ready · current card database loads when needed";
+      return value;
+    });
+  }
+  return sampleDatabasePromise;
+}
+
+let currentDatabasePromise;
+function currentDatabase() {
+  if (!currentDatabasePromise) {
     elements.status.textContent = "Loading the current card database…";
-    databasePromise = loadCardDatabase()
+    currentDatabasePromise = loadCardDatabase()
       .then((value) => {
         elements.status.textContent = `Ready · ${value.records.length.toLocaleString()} printable cards indexed`;
         return value;
       })
       .catch((error) => {
-        databasePromise = undefined;
-        elements.status.textContent = `Database error · ${error.message}`;
+        currentDatabasePromise = undefined;
+        elements.status.textContent =
+          "Current database unavailable · bundled examples still work";
         throw error;
       });
   }
-  return databasePromise;
+  return currentDatabasePromise;
+}
+
+async function resolveForBuild(deck) {
+  try {
+    const resolved = resolveDeck(deck, await sampleDatabase());
+    elements.status.textContent =
+      "Examples ready · current card database loads when needed";
+    return resolved;
+  } catch {
+    return resolveDeck(deck, await currentDatabase());
+  }
 }
 
 function concise(description) {
@@ -54,8 +85,8 @@ function concise(description) {
   };
 }
 
-async function imageData(file) {
-  const bitmap = await createImageBitmap(file);
+async function imageData(source) {
+  const bitmap = await createImageBitmap(source);
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
@@ -64,14 +95,26 @@ async function imageData(file) {
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-elements.screenshot.addEventListener("change", async () => {
-  const [file] = elements.screenshot.files;
-  if (!file) return;
+function containsUnknownCards(description) {
+  return [...description.pokemon, ...description.trainers].some(({ name }) =>
+    name.startsWith("Unknown "),
+  );
+}
+
+async function readQr(source) {
   elements.decodeResult.textContent = "Reading QR geometry…";
   try {
-    const qr = decodeQrPixels(await imageData(file));
+    const qr = decodeQrPixels(await imageData(source));
     if (!qr) throw new Error("No readable QR code found");
-    const description = describePayload(decodePayload(qr.payload), await database());
+    const payload = decodePayload(qr.payload);
+    let description = describePayload(payload, await sampleDatabase());
+    if (containsUnknownCards(description)) {
+      try {
+        description = describePayload(payload, await currentDatabase());
+      } catch {
+        // The raw IDs are still useful when the current database is unavailable.
+      }
+    }
     elements.decodeResult.textContent = JSON.stringify(
       { decoder: qr.method, payload: qr.payload, deck: concise(description) },
       null,
@@ -80,11 +123,35 @@ elements.screenshot.addEventListener("change", async () => {
   } catch (error) {
     elements.decodeResult.textContent = `Error: ${error.message}`;
   }
+}
+
+elements.screenshot.addEventListener("change", async () => {
+  const [file] = elements.screenshot.files;
+  if (!file) return;
+  await readQr(file);
 });
 
-async function build() {
-  const deck = JSON.parse(elements.deckJson.value);
-  const resolved = resolveDeck(deck, await database());
+elements.useSample.addEventListener("click", async () => {
+  elements.decodeResult.textContent = "Loading sample image…";
+  try {
+    const response = await fetch(SAMPLE_QR_URL);
+    if (!response.ok) {
+      throw new Error(`Sample image request failed: ${response.status}`);
+    }
+    await readQr(await response.blob());
+  } catch (error) {
+    elements.decodeResult.textContent = `Error: ${error.message}`;
+  }
+});
+
+async function renderDeck(deck) {
+  if (elements.download.href.startsWith("blob:")) {
+    URL.revokeObjectURL(elements.download.href);
+  }
+  elements.download.hidden = true;
+  elements.download.removeAttribute("href");
+  elements.qr.textContent = "Creating QR…";
+  const resolved = await resolveForBuild(deck);
   const payload = encodePayload(resolved);
   const svg = createQrSvg(payload);
   elements.qr.innerHTML = svg;
@@ -94,45 +161,32 @@ async function build() {
   elements.download.hidden = false;
 }
 
-elements.build.addEventListener("click", () => {
-  build().catch((error) => {
-    elements.qr.textContent = `Error: ${error.message}`;
-  });
-});
+function showBuildError(error) {
+  elements.download.hidden = true;
+  elements.download.removeAttribute("href");
+  elements.qr.textContent = `Error: ${error.message}`;
+}
 
-elements.importLimitless.addEventListener("click", () => {
+elements.build.addEventListener("click", () => {
   try {
-    const deck = parseLimitlessDeckText(elements.limitless.value);
-    elements.deckJson.value = JSON.stringify(deck, null, 2);
-    build();
+    const deck = JSON.parse(elements.deckJson.value);
+    renderDeck(deck).catch(showBuildError);
   } catch (error) {
-    elements.status.textContent = `Limitless import error · ${error.message}`;
+    showBuildError(error);
   }
 });
 
-elements.deckJson.value = JSON.stringify(
-  {
-    name: "Example deck",
-    pokemon: [
-      { name: "Magnemite", set: "B1a", number: 24, count: 2 },
-      { name: "Magneton", set: "A1", number: 98, count: 2 },
-      { name: "Magnezone", set: "B1a", number: 26 },
-      { name: "Miraidon ex", set: "B3a", number: 19, count: 2 },
-      { name: "Zeraora", set: "A3a", number: 21, count: 2 },
-    ],
-    trainers: [
-      { name: "Professor's Research", count: 2 },
-      { name: "Professor Turo" },
-      { name: "Copycat" },
-      { name: "Cyrus" },
-      { name: "Lisia" },
-      { name: "Clemont" },
-      { name: "Sabrina" },
-      { name: "Poké Ball", count: 2 },
-      { name: "Giant Cape" },
-    ],
-    energy: ["Lightning"],
-  },
-  null,
-  2,
-);
+elements.importLimitless.addEventListener("click", async () => {
+  try {
+    const deck = parseLimitlessDeckText(elements.limitless.value);
+    elements.deckJson.value = JSON.stringify(deck, null, 2);
+    await renderDeck(deck);
+  } catch (error) {
+    showBuildError(error);
+  }
+});
+
+elements.deckJson.value = JSON.stringify(SAMPLE_DECK, null, 2);
+elements.limitless.value = SAMPLE_LIMITLESS_EXPORT;
+elements.sampleQr.src = SAMPLE_QR_URL;
+elements.downloadSample.href = SAMPLE_QR_URL;
