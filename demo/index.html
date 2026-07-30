@@ -49,6 +49,12 @@
         letter-spacing: .04em;
       }
 
+      .status {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
       h1 {
         margin: 5px 0 0;
         font-size: clamp(32px, 5vw, 44px);
@@ -329,7 +335,9 @@
           rel="noopener noreferrer"
         >Documentation ↗</a>
       </div>
-      <div class="sr-only" id="status" aria-live="polite"></div>
+      <div class="status" id="status" role="status" aria-live="polite">
+        Examples ready · current card database loads when needed
+      </div>
     </header>
 
     <main>

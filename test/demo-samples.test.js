@@ -59,3 +59,15 @@ test("the in-game sample screenshot decodes without cropping", async () => {
   assert.equal(decoded.method, "pocket-decorated");
   assert.equal(decoded.payload, EXPECTED_SCREENSHOT_PAYLOAD);
 });
+
+test("the hosted demo uses its deployed card snapshot before the live database", async () => {
+  const app = await readFile(
+    new URL("../demo/app.js", import.meta.url),
+    "utf8",
+  );
+  assert.match(app, /new URL\("\.\/cards\.json", import\.meta\.url\)/);
+  assert.ok(
+    app.indexOf("loadCardDatabase({ source: CURRENT_DATABASE_URL })") <
+      app.indexOf("return loadCardDatabase();"),
+  );
+});

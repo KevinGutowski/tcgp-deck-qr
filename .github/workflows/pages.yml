@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Refresh the deployed card database snapshot daily.
+    - cron: "17 6 * * *"
 
 permissions:
   contents: read
