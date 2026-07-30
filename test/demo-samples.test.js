@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { CardDatabase } from "../src/database.js";
-import { resolveDeck } from "../src/deck.js";
+import { describePayload, resolveDeck } from "../src/deck.js";
 import { parseLimitlessDeckText } from "../src/limitless.js";
-import { encodePayload } from "../src/payload.js";
+import { decodePayload, encodePayload } from "../src/payload.js";
 import { decodeQrPng } from "../src/node/qr-png.js";
 import {
   SAMPLE_DECK,
@@ -33,6 +33,22 @@ test("the bundled Limitless example creates the same known deck payload", () => 
   assert.equal(
     encodePayload(resolveDeck(deck, database)),
     EXPECTED_CREATION_PAYLOAD,
+  );
+});
+
+test("a decoded deck description rebuilds the same payload", () => {
+  const description = describePayload(
+    decodePayload(EXPECTED_SCREENSHOT_PAYLOAD),
+    database,
+  );
+  const deck = {
+    pokemon: description.pokemon,
+    trainers: description.trainers,
+    energy: description.energy,
+  };
+  assert.equal(
+    encodePayload(resolveDeck(deck, database)),
+    EXPECTED_SCREENSHOT_PAYLOAD,
   );
 });
 

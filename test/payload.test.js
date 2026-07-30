@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   decodePayload,
   encodePayload,
+  energyValue,
 } from "../src/payload.js";
 
 const knownDeck = {
@@ -24,4 +25,10 @@ test("decodes a known Pocket deck payload", () => {
 
 test("rejects malformed payloads", () => {
   assert.throws(() => decodePayload("not base64"), /valid Base64/);
+});
+
+test("accepts described energy entries when building a deck", () => {
+  assert.equal(energyValue({ value: 4, name: "Lightning" }), 4);
+  assert.equal(energyValue({ name: "Metal" }), 8);
+  assert.throws(() => energyValue({ name: "Plasma" }), /Unknown energy/);
 });
