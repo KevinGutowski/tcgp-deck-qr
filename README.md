@@ -1,5 +1,7 @@
 # tcgp-deck-qr
 
+<a href="https://kevingutowski.github.io/tcgp-deck-qr/" target="_blank" rel="noopener noreferrer"><strong>Open the live browser demo ↗</strong></a>
+
 Read and create Pokémon TCG Pocket deck QR codes—in a browser, in JavaScript, or from a terminal.
 
 The project handles the game’s dotted, center-obscured QR screenshots, resolves internal card entities against the community card database, imports Limitless decklists, and generates standard QR codes that carry the same deck payload.
