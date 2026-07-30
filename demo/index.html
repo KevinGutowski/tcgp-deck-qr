@@ -221,12 +221,27 @@
         color: #30313d;
         font-size: 13px;
         white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
 
-      .read-grid, .create-grid {
+      .read-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 320px;
         gap: 20px;
+      }
+
+      .create-grid {
+        display: grid;
+        grid-template-areas:
+          "json output"
+          "limitless output";
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .read-grid > *, .create-grid > * {
+        min-width: 0;
       }
 
       .sample-qr, .editor {
@@ -245,7 +260,7 @@
 
       .sample-qr img {
         width: min(180px, 100%);
-        margin: 8px auto 2px;
+        margin: 12px auto 2px;
         border-radius: 6px;
       }
 
@@ -254,12 +269,19 @@
         font-size: 14px;
       }
 
-      .sample-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
+      .reader-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .reader-actions button {
+        margin-top: 0;
+      }
+
+      .editor button + textarea {
+        margin-top: 12px;
       }
 
       .secondary-link {
@@ -274,9 +296,12 @@
         text-decoration: underline;
       }
 
-      .editors {
-        display: grid;
-        gap: 16px;
+      .editor-json {
+        grid-area: json;
+      }
+
+      .editor-limitless {
+        grid-area: limitless;
       }
 
       #deck-json {
@@ -288,6 +313,7 @@
       }
 
       .qr-output {
+        grid-area: output;
         display: grid;
         align-content: start;
         justify-items: center;
@@ -302,21 +328,81 @@
 
       .qr-output svg {
         width: 100%;
+        max-width: 280px;
+        height: auto;
       }
 
       @media (max-width: 720px) {
+        header, main {
+          width: min(100% - 24px, 420px);
+        }
+
+        header {
+          padding: 32px 0 20px;
+        }
+
         .header-content {
           align-items: start;
           flex-direction: column;
-          gap: 18px;
+          gap: 14px;
         }
 
-        .read-grid, .create-grid {
+        h1 {
+          font-size: clamp(30px, 10vw, 38px);
+        }
+
+        main {
+          padding-bottom: 40px;
+        }
+
+        section {
+          margin-bottom: 14px;
+          padding: 16px;
+          border-radius: 8px;
+        }
+
+        .read-grid {
           grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .reader-actions {
+          grid-template-columns: 1fr;
+        }
+
+        .create-grid {
+          grid-template-areas:
+            "json"
+            "output"
+            "limitless";
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .sample-qr, .editor, .qr-output {
+          padding: 14px;
+        }
+
+        textarea {
+          min-height: 240px;
+        }
+
+        #deck-json, #limitless {
+          min-height: 260px;
         }
 
         .qr-output {
           min-height: 0;
+        }
+
+        button, .download {
+          width: 100%;
+        }
+
+        .secondary-link {
+          display: inline-flex;
+          justify-content: center;
+          padding: 8px 0;
         }
       }
     </style>
@@ -346,17 +432,17 @@
         <p>Choose a screenshot from the game or try the included sample. Images stay in your browser.</p>
         <div class="read-grid">
           <div>
-            <input id="screenshot" type="file" accept="image/*" />
+            <div class="reader-actions">
+              <input id="screenshot" type="file" accept="image/*" />
+              <button id="use-sample">Read sample image</button>
+            </div>
             <pre class="result" id="decode-result">Waiting for a QR image…</pre>
           </div>
           <aside class="sample-qr">
             <h3>In-game sample</h3>
             <p>Try a real Pocket screenshot with the dotted, center-obscured code.</p>
             <img id="sample-qr" alt="Pokémon TCG Pocket screenshot containing a decorated deck QR code" />
-            <div class="sample-actions">
-              <button id="use-sample">Read sample</button>
-              <a class="secondary-link" id="download-sample" download="tcg-pocket-qr-screenshot.png">Download PNG</a>
-            </div>
+            <a class="secondary-link" id="download-sample" download="tcg-pocket-qr-screenshot.png">Download sample PNG</a>
           </aside>
         </div>
       </section>
@@ -365,25 +451,23 @@
         <h2><span>2</span> Create a QR code</h2>
         <p>Use either format below. Both working examples describe the same 20-card deck.</p>
         <div class="create-grid">
-          <div class="editors">
-            <div class="editor">
-              <h3>JSON deck</h3>
-              <p>Edit the structured deck or create its QR as-is.</p>
-              <textarea id="deck-json" spellcheck="false"></textarea>
-              <button id="build">Create QR from JSON</button>
-            </div>
-            <div class="editor">
-              <h3>Limitless export</h3>
-              <p>Paste the text from Limitless’s “Copy to Clipboard” action.</p>
-              <textarea id="limitless" placeholder="2 Magnemite B1a 24&#10;…&#10;&#10;Energy: Lightning"></textarea>
-              <button id="import-limitless">Create QR from Limitless</button>
-            </div>
+          <div class="editor editor-json">
+            <h3>JSON deck</h3>
+            <p>Edit the structured deck or create its QR as-is.</p>
+            <button id="build">Create QR from JSON</button>
+            <textarea id="deck-json" spellcheck="false"></textarea>
           </div>
           <aside class="qr-output">
             <h3>Generated QR</h3>
             <div id="qr">Your QR appears here.</div>
             <a class="download" id="download" hidden>Download SVG</a>
           </aside>
+          <div class="editor editor-limitless">
+            <h3>Limitless export</h3>
+            <p>Paste the text from Limitless’s “Copy to Clipboard” action.</p>
+            <button id="import-limitless">Create QR from Limitless</button>
+            <textarea id="limitless" placeholder="2 Magnemite B1a 24&#10;…&#10;&#10;Energy: Lightning"></textarea>
+          </div>
         </div>
       </section>
     </main>

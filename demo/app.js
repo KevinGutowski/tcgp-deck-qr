@@ -20,6 +20,7 @@ const elements = {
   deckJson: document.querySelector("#deck-json"),
   build: document.querySelector("#build"),
   qr: document.querySelector("#qr"),
+  qrOutput: document.querySelector(".qr-output"),
   download: document.querySelector("#download"),
   limitless: document.querySelector("#limitless"),
   importLimitless: document.querySelector("#import-limitless"),
@@ -62,6 +63,19 @@ function currentDatabase() {
       });
   }
   return currentDatabasePromise;
+}
+
+function scrollQrOutputIntoView() {
+  if (matchMedia("(max-width: 720px)").matches) {
+    elements.qrOutput.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+}
+
+function buildErrorMessage(error) {
+  if (error instanceof SyntaxError) {
+    return "We couldn't read the JSON. Check for missing commas, quotes, or braces, then try again.";
+  }
+  return `We couldn't create a QR. ${error.message}`;
 }
 
 async function resolveForBuild(deck) {
@@ -172,12 +186,14 @@ async function renderDeck(deck) {
   elements.download.href = URL.createObjectURL(blob);
   elements.download.download = `${resolved.name.toLowerCase().replace(/[^\w]+/g, "-")}.svg`;
   elements.download.hidden = false;
+  scrollQrOutputIntoView();
 }
 
 function showBuildError(error) {
   elements.download.hidden = true;
   elements.download.removeAttribute("href");
-  elements.qr.textContent = `Error: ${error.message}`;
+  elements.qr.textContent = buildErrorMessage(error);
+  scrollQrOutputIntoView();
 }
 
 function parseDeckJson(text) {
