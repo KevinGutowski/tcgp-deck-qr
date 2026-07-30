@@ -26,6 +26,7 @@ const elements = {
 };
 
 const SAMPLE_QR_URL = new URL("./sample-pocket-screenshot.png", import.meta.url).href;
+const CURRENT_DATABASE_URL = new URL("./cards.json", import.meta.url).href;
 
 let sampleDatabasePromise;
 function sampleDatabase() {
@@ -44,15 +45,19 @@ let currentDatabasePromise;
 function currentDatabase() {
   if (!currentDatabasePromise) {
     elements.status.textContent = "Loading the current card database…";
-    currentDatabasePromise = loadCardDatabase()
+    currentDatabasePromise = loadCardDatabase({ source: CURRENT_DATABASE_URL })
+      .catch(() => {
+        elements.status.textContent =
+          "Deployed card snapshot unavailable · trying the live database…";
+        return loadCardDatabase();
+      })
       .then((value) => {
         elements.status.textContent = `Ready · ${value.records.length.toLocaleString()} printable cards indexed`;
         return value;
       })
       .catch((error) => {
         currentDatabasePromise = undefined;
-        elements.status.textContent =
-          "Current database unavailable · bundled examples still work";
+        elements.status.textContent = `Card database unavailable · ${error.message}`;
         throw error;
       });
   }
@@ -108,15 +113,23 @@ async function readQr(source) {
     if (!qr) throw new Error("No readable QR code found");
     const payload = decodePayload(qr.payload);
     let description = describePayload(payload, await sampleDatabase());
+    let databaseWarning;
     if (containsUnknownCards(description)) {
       try {
         description = describePayload(payload, await currentDatabase());
-      } catch {
-        // The raw IDs are still useful when the current database is unavailable.
+      } catch (error) {
+        databaseWarning =
+          `Card names could not be loaded (${error.message}). ` +
+          "The decoded card IDs below are still valid.";
       }
     }
     elements.decodeResult.textContent = JSON.stringify(
-      { decoder: qr.method, payload: qr.payload, deck: concise(description) },
+      {
+        decoder: qr.method,
+        payload: qr.payload,
+        ...(databaseWarning ? { warning: databaseWarning } : {}),
+        deck: concise(description),
+      },
       null,
       2,
     );

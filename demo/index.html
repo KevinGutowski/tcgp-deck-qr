@@ -49,6 +49,12 @@
         letter-spacing: .04em;
       }
 
+      .status {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
       h1 {
         margin: 5px 0 0;
         font-size: clamp(32px, 5vw, 44px);
@@ -329,16 +335,18 @@
           rel="noopener noreferrer"
         >Documentation ↗</a>
       </div>
-      <div class="sr-only" id="status" aria-live="polite"></div>
+      <div class="status" id="status" role="status" aria-live="polite">
+        Examples ready · current card database loads when needed
+      </div>
     </header>
 
     <main>
       <section>
         <h2><span>1</span> Read a QR code</h2>
-        <p>Choose a PNG from the game or try the included sample. Images stay in your browser.</p>
+        <p>Choose a screenshot from the game or try the included sample. Images stay in your browser.</p>
         <div class="read-grid">
           <div>
-            <input id="screenshot" type="file" accept="image/png" />
+            <input id="screenshot" type="file" accept="image/*" />
             <pre class="result" id="decode-result">Waiting for a QR image…</pre>
           </div>
           <aside class="sample-qr">
