@@ -1,0 +1,91 @@
+{
+  "name": "Miraidon ex Magnezone",
+  "pokemon": [
+    {
+      "name": "Magnemite",
+      "set": "B1a",
+      "number": 24,
+      "count": 2
+    },
+    {
+      "name": "Magneton",
+      "set": "A1",
+      "number": 98,
+      "count": 2
+    },
+    {
+      "name": "Magnezone",
+      "set": "B1a",
+      "number": 26,
+      "count": 1
+    },
+    {
+      "name": "Miraidon ex",
+      "set": "B3a",
+      "number": 19,
+      "count": 2
+    },
+    {
+      "name": "Zeraora",
+      "set": "A3a",
+      "number": 21,
+      "count": 2
+    }
+  ],
+  "trainers": [
+    {
+      "name": "Professor's Research",
+      "set": "PROMO-A",
+      "number": 7,
+      "count": 2
+    },
+    {
+      "name": "Professor Turo",
+      "set": "B3a",
+      "number": 73
+    },
+    {
+      "name": "Copycat",
+      "set": "B1",
+      "number": 225
+    },
+    {
+      "name": "Cyrus",
+      "set": "A2",
+      "number": 150
+    },
+    {
+      "name": "Lisia",
+      "set": "B1",
+      "number": 226
+    },
+    {
+      "name": "Clemont",
+      "set": "B1a",
+      "number": 68
+    },
+    {
+      "name": "Sabrina",
+      "set": "A1",
+      "number": 225
+    },
+    {
+      "name": "Poké Ball",
+      "set": "PROMO-A",
+      "number": 5,
+      "count": 2
+    },
+    {
+      "name": "Giant Cape",
+      "set": "A2",
+      "number": 147
+    }
+  ],
+  "energy": [
+    "Lightning"
+  ],
+  "source": {
+    "provider": "Limitless",
+    "url": "https://play.limitlesstcg.com/tournament/6a3b6074c87cd9ff0a30e598/player/tornado1/decklist"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "name": "tcgp-deck-qr",
+  "version": "0.1.0",
+  "description": "Read and create Pokémon TCG Pocket deck QR codes.",
+  "type": "module",
+  "bin": {
+    "tcgp-qr": "./bin/tcgp-qr.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./node": "./src/node/index.js",
+    "./browser": "./dist/tcgp-deck-qr.js"
+  },
+  "files": [
+    "bin",
+    "demo",
+    "dist",
+    "docs",
+    "examples",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --minify --format=esm --platform=browser --target=es2020 --outfile=dist/tcgp-deck-qr.js",
+    "test": "node --test",
+    "lint": "node --check bin/tcgp-qr.js && node --check src/*.js && node --check src/node/*.js",
+    "check": "npm run lint && npm test && npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "keywords": [
+    "pokemon",
+    "pokemon-tcg-pocket",
+    "tcgp",
+    "qr-code",
+    "deck"
+  ],
+  "author": "Kevin Gutowski",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KevinGutowski/tcgp-deck-qr.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KevinGutowski/tcgp-deck-qr/issues"
+  },
+  "homepage": "https://github.com/KevinGutowski/tcgp-deck-qr#readme",
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.8"
+  }
+}

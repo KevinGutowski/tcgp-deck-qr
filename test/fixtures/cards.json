@@ -1,0 +1,92 @@
+[
+  {
+    "set": "A1",
+    "number": 97,
+    "name": "Magnemite",
+    "image": "cPK_10_000970_00_COIL_C.webp"
+  },
+  {
+    "set": "A1",
+    "number": 98,
+    "name": "Magneton",
+    "image": "cPK_10_000980_00_RARECOIL_R.webp"
+  },
+  {
+    "set": "A1",
+    "number": 225,
+    "name": "Sabrina",
+    "image": "cTR_10_000170_00_NATSUME_U.webp"
+  },
+  {
+    "set": "A2",
+    "number": 147,
+    "name": "Giant Cape",
+    "image": "cTR_10_000290_00_OOKINAMANTO_U.webp"
+  },
+  {
+    "set": "A2",
+    "number": 150,
+    "name": "Cyrus",
+    "image": "cTR_10_000320_00_AKAGI_U.webp"
+  },
+  {
+    "set": "A3a",
+    "number": 21,
+    "name": "Zeraora",
+    "image": "cPK_10_007410_00_ZERAORA_R.webp"
+  },
+  {
+    "set": "B1",
+    "number": 225,
+    "name": "Copycat",
+    "image": "cTR_10_000990_00_MONOMANEMUSUME_U.webp"
+  },
+  {
+    "set": "B1",
+    "number": 226,
+    "name": "Lisia",
+    "image": "cTR_10_001000_00_RUCHIA_U.webp"
+  },
+  {
+    "set": "B1a",
+    "number": 24,
+    "name": "Magnemite",
+    "image": "cPK_10_013290_00_COIL_C.webp"
+  },
+  {
+    "set": "B1a",
+    "number": 26,
+    "name": "Magnezone",
+    "image": "cPK_10_013310_00_JIBACOIL_R.webp"
+  },
+  {
+    "set": "B1a",
+    "number": 68,
+    "name": "Clemont",
+    "image": "cTR_10_001030_00_CITRON_U.webp"
+  },
+  {
+    "set": "B3a",
+    "number": 19,
+    "name": "Miraidon ex",
+    "image": "cPK_10_018340_00_MIRAIDONex_RR.webp"
+  },
+  {
+    "set": "B3a",
+    "number": 73,
+    "name": "Professor Turo",
+    "image": "cTR_10_001410_00_FUTUHAKASE_U.webp"
+  },
+  {
+    "set": "PROMO-A",
+    "number": 5,
+    "name": "Poké Ball",
+    "image": "cTR_90_000030_00_MONSTERBALL_C.webp"
+  },
+  {
+    "set": "PROMO-A",
+    "number": 7,
+    "name": "Professor’s Research",
+    "image": "cTR_90_000040_00_HAKASENOKENKYU_C.webp"
+  }
+]
