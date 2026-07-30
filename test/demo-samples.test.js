@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { CardDatabase } from "../src/database.js";
-import { resolveDeck } from "../src/deck.js";
+import { describePayload, resolveDeck } from "../src/deck.js";
 import { parseLimitlessDeckText } from "../src/limitless.js";
-import { encodePayload } from "../src/payload.js";
+import { decodePayload, encodePayload } from "../src/payload.js";
 import { decodeQrPng } from "../src/node/qr-png.js";
 import {
   SAMPLE_DECK,
@@ -36,10 +36,38 @@ test("the bundled Limitless example creates the same known deck payload", () => 
   );
 });
 
+test("a decoded deck description rebuilds the same payload", () => {
+  const description = describePayload(
+    decodePayload(EXPECTED_SCREENSHOT_PAYLOAD),
+    database,
+  );
+  const deck = {
+    pokemon: description.pokemon,
+    trainers: description.trainers,
+    energy: description.energy,
+  };
+  assert.equal(
+    encodePayload(resolveDeck(deck, database)),
+    EXPECTED_SCREENSHOT_PAYLOAD,
+  );
+});
+
 test("the in-game sample screenshot decodes without cropping", async () => {
   const decoded = await decodeQrPng(
     new URL("../demo/sample-pocket-screenshot.png", import.meta.url),
   );
   assert.equal(decoded.method, "pocket-decorated");
   assert.equal(decoded.payload, EXPECTED_SCREENSHOT_PAYLOAD);
+});
+
+test("the hosted demo uses its deployed card snapshot before the live database", async () => {
+  const app = await readFile(
+    new URL("../demo/app.js", import.meta.url),
+    "utf8",
+  );
+  assert.match(app, /new URL\("\.\/cards\.json", import\.meta\.url\)/);
+  assert.ok(
+    app.indexOf("loadCardDatabase({ source: CURRENT_DATABASE_URL })") <
+      app.indexOf("return loadCardDatabase();"),
+  );
 });

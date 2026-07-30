@@ -1,4 +1,8 @@
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  CardDatabase,
+  DEFAULT_DATABASE_URL,
+} from "../src/database.js";
 
 const output = new URL("../_site/", import.meta.url);
 const outputDist = new URL("./dist/", output);
@@ -16,6 +20,25 @@ await copyFile(
   new URL("../demo/sample-pocket-screenshot.png", import.meta.url),
   new URL("./sample-pocket-screenshot.png", output),
 );
+
+const databaseResponse = await fetch(DEFAULT_DATABASE_URL);
+if (!databaseResponse.ok) {
+  throw new Error(
+    `Could not download the card database: ${databaseResponse.status} ${databaseResponse.statusText}`,
+  );
+}
+const databaseRecords = await databaseResponse.json();
+const database = new CardDatabase(databaseRecords);
+if (database.records.length < 1000) {
+  throw new Error(
+    `Refusing to deploy an incomplete card database (${database.records.length} records)`,
+  );
+}
+await writeFile(
+  new URL("./cards.json", output),
+  JSON.stringify(databaseRecords),
+);
+
 await copyFile(
   new URL("../dist/tcgp-deck-qr.js", import.meta.url),
   new URL("./tcgp-deck-qr.js", outputDist),
