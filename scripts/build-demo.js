@@ -8,19 +8,28 @@ await mkdir(outputDist, { recursive: true });
 
 await copyFile(new URL("../demo/index.html", import.meta.url), new URL("./index.html", output));
 await copyFile(
+  new URL("../demo/sample-cards.json", import.meta.url),
+  new URL("./sample-cards.json", output),
+);
+await copyFile(new URL("../demo/samples.js", import.meta.url), new URL("./samples.js", output));
+await copyFile(
+  new URL("../demo/sample-pocket-screenshot.png", import.meta.url),
+  new URL("./sample-pocket-screenshot.png", output),
+);
+await copyFile(
   new URL("../dist/tcgp-deck-qr.js", import.meta.url),
   new URL("./tcgp-deck-qr.js", outputDist),
 );
 
 const appSource = await readFile(new URL("../demo/app.js", import.meta.url), "utf8");
+if (!appSource.includes('"../dist/tcgp-deck-qr.js"')) {
+  throw new Error("Could not find the demo asset paths needed for GitHub Pages");
+}
+
 const hostedApp = appSource.replace(
   '"../dist/tcgp-deck-qr.js"',
   '"./dist/tcgp-deck-qr.js"',
 );
-
-if (hostedApp === appSource) {
-  throw new Error("Could not rewrite the demo bundle import for GitHub Pages");
-}
 
 await writeFile(new URL("./app.js", output), hostedApp);
 await writeFile(new URL("./.nojekyll", output), "");

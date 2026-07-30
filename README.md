@@ -19,6 +19,10 @@ The project handles the game’s dotted, center-obscured QR screenshots, resolve
 
 Open the [hosted browser demo](https://kevingutowski.github.io/tcgp-deck-qr/). Screenshots and deck data stay in your browser.
 
+Both editors are preloaded with the same tested 20-card deck: one as JSON and one as a Limitless clipboard export. The examples use a small bundled card index, so they still work if the current community database is temporarily unavailable.
+
+The reader also includes a real in-game screenshot demonstrating recovery of Pocket’s dotted, center-obscured QR design.
+
 Or clone the repository and run the demo locally:
 
 ```bash
