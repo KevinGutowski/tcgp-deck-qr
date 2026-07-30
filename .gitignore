@@ -4,3 +4,4 @@ coverage/
 *.log
 *.tmp
 .cache/
+_site/

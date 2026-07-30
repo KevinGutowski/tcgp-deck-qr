@@ -17,7 +17,9 @@ The project handles the game’s dotted, center-obscured QR screenshots, resolve
 
 ## Try it
 
-Clone the repository and open the static demo:
+Open the [hosted browser demo](https://kevingutowski.github.io/tcgp-deck-qr/). Screenshots and deck data stay in your browser.
+
+Or clone the repository and run the demo locally:
 
 ```bash
 npm install
@@ -26,6 +28,8 @@ npx serve .
 ```
 
 Then open `/demo/`. The demo processes screenshots locally in your browser.
+
+The hosted demo is rebuilt and deployed to GitHub Pages automatically whenever `main` changes.
 
 ## CLI
 
