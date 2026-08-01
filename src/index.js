@@ -1,6 +1,8 @@
 export {
   ENERGY_NAMES,
   ENERGY_VALUES,
+  SELECTABLE_ENERGY,
+  VALID_ENERGY,
   decodePayload,
   encodePayload,
   energyValue,

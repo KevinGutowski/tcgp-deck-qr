@@ -196,13 +196,21 @@ The package has three small runtime dependencies: `jsqr`, `qrcode-generator`, an
 
 The QR contains a Base64 string encoding Trainer IDs, Pokémon IDs, and selected Energy types. Trainer IDs have a fixed offset; card IDs are unsigned 24-bit integers. The payload stores a playable card entity, not a particular rarity or artwork.
 
+A deck carries one to three energies, and the game’s deck editor only offers eight of them — Dragon and Colorless are absent. `encodePayload` refuses those two, because a code carrying Dragon crashes the game when the imported deck enters a battle. To generate one anyway, for research or to reproduce that behaviour:
+
+```js
+encodePayload(resolved, { allowUnselectableEnergy: true });
+```
+
+Decoding is always permissive, so an existing code carrying either value still reads back normally.
+
 See [the documented payload format](docs/format.md) for the byte layout and energy values.
 
 ## Current limitations
 
 - The Node CLI accepts PNG input. Browser consumers can decode any image format the browser can draw to a canvas.
 - Screenshot recovery targets the blue/cyan, version 9 deck code design observed in Pocket 1.7.0.
-- Generated codes are conventional square-module QRs rather than replicas of the game’s visual treatment.
+- Generated codes are conventional square-module QRs rather than replicas of the game’s visual treatment. The game scans them: a generated code has been imported in-game and produced the expected deck.
 - Because the payload stores semantic entities, it cannot force a specific card artwork or rarity.
 - Limitless HTML is third-party markup and may require parser updates if that site changes.
 

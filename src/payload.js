@@ -15,8 +15,28 @@ export const ENERGY_NAMES = new Map([
   [11, "Colorless"],
 ]);
 
+// Every named value is one a deck can hold: a code carrying Dragon (10) does
+// import in-game. 0 is a placeholder and 9 has no name, so neither is an energy.
+export const VALID_ENERGY = new Set(
+  [...ENERGY_NAMES.keys()].filter((value) => value !== 0),
+);
+
+// The game's own energy picker offers exactly these eight, in this order, and
+// no others.
+export const SELECTABLE_ENERGY = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
+
+// A scanned code can still put an unselectable energy on a deck, reaching a
+// state the editor cannot build. What happens next differs per value, so say
+// which rather than lumping them together.
+const UNSELECTABLE_NOTES = new Map([
+  [10, "the deck imports and saves, then crashes the game on entering a battle"],
+  [11, "the deck imports and plays, but the editor cannot build it"],
+]);
+
 export const ENERGY_VALUES = new Map(
-  [...ENERGY_NAMES].map(([value, name]) => [name.toLowerCase(), value]),
+  [...ENERGY_NAMES]
+    .filter(([value]) => VALID_ENERGY.has(value))
+    .map(([value, name]) => [name.toLowerCase(), value]),
 );
 
 function assertByte(value, label) {
@@ -56,7 +76,10 @@ function base64ToBytes(value) {
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
-export function encodePayload({ trainerIds = [], pokemonIds = [], energyTypes = [] }) {
+export function encodePayload(
+  { trainerIds = [], pokemonIds = [], energyTypes = [] },
+  { allowUnselectableEnergy = false } = {},
+) {
   for (const [label, values] of [
     ["Trainer", trainerIds],
     ["Pokémon", pokemonIds],
@@ -80,6 +103,16 @@ export function encodePayload({ trainerIds = [], pokemonIds = [], energyTypes = 
   bytes.push(energyTypes.length);
   for (const energyType of energyTypes) {
     assertByte(energyType, "Energy type");
+    if (!VALID_ENERGY.has(energyType)) {
+      throw new RangeError(
+        `Energy type ${energyType} is not a known energy; valid values are ${[...VALID_ENERGY].join(", ")}`,
+      );
+    }
+    if (!allowUnselectableEnergy && !SELECTABLE_ENERGY.has(energyType)) {
+      throw new RangeError(
+        `${ENERGY_NAMES.get(energyType)} energy (${energyType}) is not selectable in the game's deck editor: ${UNSELECTABLE_NOTES.get(energyType)}. Pass { allowUnselectableEnergy: true } to encode it anyway.`,
+      );
+    }
     bytes.push(energyType);
   }
 
